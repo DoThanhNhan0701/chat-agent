@@ -1,0 +1,112 @@
+@use '../../variable';
+
+.user-admin-layout {
+  height: 100%;
+  background-color: #f8f8f8;
+
+  .top-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 0 16px;
+    height: 56px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      height: 100%;
+
+      .logo {
+        margin-right: 24px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 100%;
+        position: relative;
+
+        @media only screen and (max-width: variable.$md) {
+          display: none;
+        }
+
+        .nav-link {
+          display: flex;
+          align-items: center;
+          padding: 0 16px;
+          height: 56px;
+          color: #666;
+          font-size: 14px;
+          text-decoration: none;
+          cursor: pointer;
+          position: relative;
+          transition: color 0.3s;
+          background: transparent;
+
+          &::after {
+            content: '';
+            width: 0;
+            position: absolute;
+            bottom: 0;
+            transition-duration: 200ms;
+            left: 50%;
+            translate: -50% 0;
+            height: 2px;
+            background-color: var(--color-navbar-active);
+          }
+
+          &.active {
+            color: var(--color-navbar-active);
+
+            &::after {
+              width: calc(100% - 32px);
+            }
+          }
+        }
+
+        &::after {
+          position: absolute;
+          bottom: 0;
+          height: 2px;
+          background-color: #e73c33;
+          transition: all 0.3s ease;
+        }
+
+        &.rtalk-active::after {
+          left: 0;
+          width: 40%;
+        }
+
+        &.admin-active::after {
+          left: 56%;
+          width: 40%;
+        }
+      }
+
+      .nav-left-btn {
+        display: none;
+
+        @media only screen and (max-width: variable.$md) {
+          display: flex;
+        }
+      }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+
+      .logout-button {
+        padding: 12px;
+      }
+    }
+  }
+}
+
+.main-layout-loader {
+  height: 100%;
+}

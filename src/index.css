@@ -1,0 +1,64 @@
+/* Import Inter font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+button {
+  border: none;
+}
+
+html {
+  font-size: 10px;
+}
+
+body {
+  font-size: 1.6rem;
+  font-family: 'Inter', sans-serif;
+}
+
+:root {
+  --color-primary: #1677ff;
+  --color-error: #ff4d4f;
+  --color-primary-background: #e6f4ff;
+  --color-error-background: #fff2f0;
+  --color-background: #fafafa;
+  --color-background-loading: #8881;
+  --color-white: #fff;
+  --color-navbar-active: #e73c33;
+  --color-title: #333;
+
+  --font-size-sm: 1.4rem;
+  --font-size-base: 1.6rem;
+  --font-size-lg: 1.8rem;
+  --font-size-xl: 2rem;
+  --font-family: 'Inter', sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}
+
+.modal-user-connection .ant-modal-content {
+  max-height: 100vh;
+  overflow: hidden;
+}
