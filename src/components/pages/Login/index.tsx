@@ -1,4 +1,4 @@
-import { Col, Form, Row } from 'antd';
+import { Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate } from 'react-router';
@@ -7,7 +7,6 @@ import { routes } from '@/config/routes';
 import { actionLogin, actionSetUser } from '@/redux/slices/auth';
 
 import Logo from '@/assets/Rainscales-logo.png';
-import LoginPanel from '@/assets/auth/login-penal.svg';
 import { FaRegCircleUser } from 'react-icons/fa6';
 
 import Button from '@/components/common/Button';
@@ -15,10 +14,12 @@ import Input from '@/components/common/Input';
 import type { AppDispatch, RootState } from '@/redux';
 import './Login.scss';
 
+const { Title, Paragraph } = Typography;
+
 export default function Login() {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
-  const [tokens, setTokens] = useState<{ access: string; refresh: string } | null>(null);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   const generateMockTokens = (username: string, password: string) => {
     const timestamp = Date.now();
@@ -31,84 +32,70 @@ export default function Login() {
     return { access, refresh };
   };
 
-  const handleSubmit = async (values: { username: string; password: string }) => {
-    const { access, refresh } = generateMockTokens(values.username, values.password);
+  const handleSubmit = async (values: { email: string }) => {
+    setSubmitting(true);
+    const username = values.email.split('@')[0] || 'user';
+    const { access, refresh } = generateMockTokens(username, '');
 
     dispatch(actionLogin({ access, refresh }));
-
-    setTokens({ access, refresh });
 
     setTimeout(() => {
       dispatch(
         actionSetUser({
           id: 1,
-          username: values.username,
-          email: `${values.username}@example.com`,
-          fullName: values.username,
+          username,
+          email: values.email,
+          fullName: username,
           role: 'user',
           status: 'active',
           createdAt: new Date().toISOString(),
         }),
       );
-    }, 800);
+      setSubmitting(false);
+    }, 500);
   };
 
   if (user) return <Navigate to={routes.HOME} replace />;
 
   return (
     <div className="login-container">
-      <div className="login-content">
-        <Row gutter={24}>
-          <Col span={12}>
-            <div className="login-content-left">
-              <h3>Chatbot Console</h3>
-              <img src={LoginPanel} alt="" />
-            </div>
-          </Col>
+      <div className="login-card">
+        <img className="brand" src={Logo} alt="" />
+        <Title level={1} className="login-title">
+          Log in or sign up
+        </Title>
+        <Paragraph className="login-subtitle">
+          You’ll get smarter responses and can upload files, images, and more.
+        </Paragraph>
 
-          <Col span={12}>
-            <div className="login-content-right">
-              <img className="login-logo" src={Logo} alt="" />
-              <h3>Welcome to Chat Agent</h3>
+        <Form onFinish={handleSubmit} layout="vertical" className="login-form">
+          <Form.Item
+            name="email"
+            label="Email address"
+            rules={[
+              { required: true, message: 'Please enter email' },
+              { type: 'email', message: 'Invalid email' },
+            ]}
+          >
+            <Input
+              autoFocus
+              size="large"
+              placeholder="Email address"
+              suffix={<FaRegCircleUser fontSize={20} color="#9B9B9B" />}
+              type="email"
+            />
+          </Form.Item>
 
-              <Form onFinish={handleSubmit} layout="vertical">
-                <Form.Item
-                  name="username"
-                  label="User Name"
-                  rules={[{ required: true, message: 'Please enter username' }]}
-                >
-                  <Input
-                    autoFocus
-                    size="large"
-                    placeholder="User name"
-                    suffix={<FaRegCircleUser fontSize={24} color="#9B9B9B" />}
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="password"
-                  label="Password"
-                  rules={[{ required: true, message: 'Please enter password' }]}
-                >
-                  <Input.Password size="large" placeholder="Password" />
-                </Form.Item>
-
-                <Button htmlType="submit" size="large" type="primary" className="login-btn">
-                  LOGIN
-                </Button>
-
-                {tokens && (
-                  <div style={{ marginTop: 16 }}>
-                    <div style={{ fontWeight: 600, marginBottom: 4 }}>Access Token</div>
-                    <div style={{ wordBreak: 'break-all' }}>{tokens.access}</div>
-                    <div style={{ fontWeight: 600, margin: '12px 0 4px' }}>Refresh Token</div>
-                    <div style={{ wordBreak: 'break-all' }}>{tokens.refresh}</div>
-                  </div>
-                )}
-              </Form>
-            </div>
-          </Col>
-        </Row>
+          <Button
+            htmlType="submit"
+            size="large"
+            type="primary"
+            className="continue-btn"
+            loading={submitting}
+          >
+            Continue
+          </Button>
+        </Form>
       </div>
     </div>
   );
