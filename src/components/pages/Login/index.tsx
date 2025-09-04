@@ -9,20 +9,16 @@ import { actionFetchUser, actionLogin } from '@/redux/slices/auth';
 
 import Logo from '@/assets/Rainscales-logo.png';
 import LoginPanel from '@/assets/auth/login-penal.svg';
-import PasswordLock from '@/assets/auth/password-lock.svg';
-import PasswordUnLock from '@/assets/auth/password-unlock.svg';
 import { FaRegCircleUser } from 'react-icons/fa6';
 
 import type { AppDispatch, RootState } from '@/redux';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import './Login.scss';
-import { useState } from 'react';
 
 export default function Login() {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
-  const [showPassword, setShowPassword] = useState<boolean>(true);
 
   const loginMutation = useMutation<{
     data: {
@@ -87,21 +83,7 @@ export default function Login() {
                 </Form.Item>
 
                 <Form.Item name="password" label="Password">
-                  <Input.Password
-                    size="large"
-                    placeholder="Password"
-                    iconRender={(visible) =>
-                      visible ? (
-                        <button onClick={() => setShowPassword(true)}>
-                          <img src={PasswordLock} alt="" />
-                        </button>
-                      ) : (
-                        <button onClick={() => setShowPassword(false)}>
-                          <img src={PasswordUnLock} alt="" />
-                        </button>
-                      )
-                    }
-                  />
+                  <Input.Password size="large" placeholder="Password" />
                 </Form.Item>
 
                 <Button htmlType="button" size="large" type="primary" className="login-btn">
