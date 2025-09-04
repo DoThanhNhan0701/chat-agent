@@ -1,57 +1,56 @@
-import { Col, Form, message, Row } from 'antd';
-import { Navigate } from 'react-router';
+import { Col, Form, Row } from 'antd';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Navigate } from 'react-router';
 
 import { routes } from '@/config/routes';
-import { endpoints } from '@/config/endpoints';
-import { useMutation } from '@/hooks/useMutation';
-import { actionFetchUser, actionLogin } from '@/redux/slices/auth';
+import { actionLogin, actionSetUser } from '@/redux/slices/auth';
 
 import Logo from '@/assets/Rainscales-logo.png';
 import LoginPanel from '@/assets/auth/login-penal.svg';
 import { FaRegCircleUser } from 'react-icons/fa6';
 
-import type { AppDispatch, RootState } from '@/redux';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import type { AppDispatch, RootState } from '@/redux';
 import './Login.scss';
 
 export default function Login() {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
+  const [tokens, setTokens] = useState<{ access: string; refresh: string } | null>(null);
 
-  const loginMutation = useMutation<{
-    data: {
-      access: string;
-      refresh: string;
-    };
-  }>({
-    url: endpoints.TOKEN,
-    method: 'post',
-    config: {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    },
-  });
+  const generateMockTokens = (username: string, password: string) => {
+    const timestamp = Date.now();
+    const seed = `${username}:${password}:${timestamp}`;
+    const access = btoa(JSON.stringify({ t: timestamp, u: username, k: 'access' })).replace(
+      /=+$/,
+      '',
+    );
+    const refresh = btoa(seed).replace(/=+$/, '');
+    return { access, refresh };
+  };
 
   const handleSubmit = async (values: { username: string; password: string }) => {
-    const formData = new FormData();
-    formData.append('username', values.username);
-    formData.append('password', values.password);
-    const { response } = await loginMutation.mutate(
-      { body: formData },
-      {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onError(err: any) {
-          message.error(err.response.data.error ?? 'Error');
-        },
-      },
-    );
-    if (response) {
-      dispatch(actionLogin(response.data));
-      dispatch(actionFetchUser());
-    }
+    const { access, refresh } = generateMockTokens(values.username, values.password);
+
+    dispatch(actionLogin({ access, refresh }));
+
+    setTokens({ access, refresh });
+
+    setTimeout(() => {
+      dispatch(
+        actionSetUser({
+          id: 1,
+          username: values.username,
+          email: `${values.username}@example.com`,
+          fullName: values.username,
+          role: 'user',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+        }),
+      );
+    }, 800);
   };
 
   if (user) return <Navigate to={routes.HOME} replace />;
@@ -62,7 +61,7 @@ export default function Login() {
         <Row gutter={24}>
           <Col span={12}>
             <div className="login-content-left">
-              <h3>Let's build something great</h3>
+              <h3>Chatbot Console</h3>
               <img src={LoginPanel} alt="" />
             </div>
           </Col>
@@ -70,10 +69,14 @@ export default function Login() {
           <Col span={12}>
             <div className="login-content-right">
               <img className="login-logo" src={Logo} alt="" />
-              <h3>Welcome!!!</h3>
+              <h3>Welcome to Chat Agent</h3>
 
               <Form onFinish={handleSubmit} layout="vertical">
-                <Form.Item name="username" label="User Name">
+                <Form.Item
+                  name="username"
+                  label="User Name"
+                  rules={[{ required: true, message: 'Please enter username' }]}
+                >
                   <Input
                     autoFocus
                     size="large"
@@ -82,13 +85,26 @@ export default function Login() {
                   />
                 </Form.Item>
 
-                <Form.Item name="password" label="Password">
+                <Form.Item
+                  name="password"
+                  label="Password"
+                  rules={[{ required: true, message: 'Please enter password' }]}
+                >
                   <Input.Password size="large" placeholder="Password" />
                 </Form.Item>
 
-                <Button htmlType="button" size="large" type="primary" className="login-btn">
-                  SIGN UP
+                <Button htmlType="submit" size="large" type="primary" className="login-btn">
+                  LOGIN
                 </Button>
+
+                {tokens && (
+                  <div style={{ marginTop: 16 }}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>Access Token</div>
+                    <div style={{ wordBreak: 'break-all' }}>{tokens.access}</div>
+                    <div style={{ fontWeight: 600, margin: '12px 0 4px' }}>Refresh Token</div>
+                    <div style={{ wordBreak: 'break-all' }}>{tokens.refresh}</div>
+                  </div>
+                )}
               </Form>
             </div>
           </Col>

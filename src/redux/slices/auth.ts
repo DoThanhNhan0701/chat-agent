@@ -1,31 +1,20 @@
-import { type PayloadAction, createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
+import { type PayloadAction, createSlice } from '@reduxjs/toolkit';
 
 import { ACCESS_TOKEN, REFRESH_TOKEN } from '@/config/constants';
-import { endpoints } from '@/config/endpoints';
 import type { IUser } from '@/types/auth';
-import { cleanClientCookie, getClientCookie, setClientCookie } from '@/utils/cookiesStore';
-import { axiosInstance } from '@/utils/axiosInstance';
+import { cleanClientCookie, setClientCookie } from '@/utils/cookiesStore';
 
-export const actionFetchUser = createAsyncThunk('auth/fetchUser', async (_, thunkApi) => {
-  try {
-    const refreshToken = getClientCookie(REFRESH_TOKEN);
-    if (!refreshToken) throw new Error('UNAUTHORIZE');
-    const response = await axiosInstance.get(endpoints.INFOR_USER);
-    return response.data;
-  } catch (error) {
-    return thunkApi.rejectWithValue(error);
-  }
-});
+const USER_STORAGE_KEY = 'auth_user';
 
-export const actionLogoutUser = createAsyncThunk('auth/logoutUser', async (_, thunkApi) => {
+const getPersistedUser = (): IUser | null => {
   try {
-    await axiosInstance.get(endpoints.LOGOUT);
-  } catch (error) {
-    return thunkApi.rejectWithValue(error);
-  } finally {
-    thunkApi.dispatch(actionLogout());
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as IUser;
+  } catch {
+    return null;
   }
-});
+};
 
 interface Auth {
   loading: boolean;
@@ -34,8 +23,8 @@ interface Auth {
 }
 
 const initialState: Auth = {
-  user: null,
-  loading: true,
+  user: getPersistedUser(),
+  loading: false,
   loggingOut: false,
 };
 
@@ -45,6 +34,7 @@ const authSlice = createSlice({
   reducers: {
     actionLogout: (state) => {
       state.user = null;
+      localStorage.removeItem(USER_STORAGE_KEY);
       cleanClientCookie();
     },
     actionLogin: (_, action: PayloadAction<{ refresh: string; access: string }>) => {
@@ -55,52 +45,15 @@ const authSlice = createSlice({
     },
     actionSetUser: (state, action: PayloadAction<IUser>) => {
       state.user = action.payload;
-    },
-    actionUpdateUserPermissions: (
-      state,
-      action: PayloadAction<{
-        id_permission: string;
-        permission_names: string[];
-      }>,
-    ) => {
-      if (state.user) {
-        state.user.id_permission = action.payload.id_permission;
-        state.user.permission_names = action.payload.permission_names;
+      try {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(action.payload));
+      } catch {
+        // ignore quota errors
       }
     },
-    actionUpdateUserPermissionNames: (state, action: PayloadAction<string[]>) => {
-      if (state.user) state.user.permission_names = action.payload;
-    },
-  },
-  extraReducers(builder) {
-    builder
-      .addCase(actionFetchUser.fulfilled, (state, action) => {
-        state.user = action.payload;
-        state.loading = false;
-      })
-      .addCase(actionFetchUser.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(actionFetchUser.rejected, (state) => {
-        state.loading = false;
-      });
-
-    builder
-      .addCase(actionLogoutUser.pending, (state) => {
-        state.loggingOut = true;
-      })
-      .addMatcher(isAnyOf(actionLogoutUser.fulfilled, actionLogoutUser.rejected), (state) => {
-        state.loggingOut = false;
-      });
   },
 });
 
-export const {
-  actionLogout,
-  actionLogin,
-  actionSetUser,
-  actionUpdateUserPermissions,
-  actionUpdateUserPermissionNames,
-} = authSlice.actions;
+export const { actionLogout, actionLogin, actionSetUser } = authSlice.actions;
 
 export default authSlice.reducer;
