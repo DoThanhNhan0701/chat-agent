@@ -9,6 +9,7 @@ import './App.css';
 import Loading from './components/common/Loading';
 import { routes } from './config/routes';
 import { store, type RootState } from './redux';
+import { useInitUserAgent } from './components/pages/Chat/component/hooks/useInitUserAgent';
 
 const AuthLayout = lazy(() => import('@/layouts/AuthLayout'));
 const MainLayout = lazy(() => import('@/layouts/MainLayout'));
@@ -17,6 +18,8 @@ const LoginPage = lazy(() => import('@/pages/auth/login'));
 
 function AppContent() {
   const { loading, user } = useSelector((state: RootState) => state.auth);
+
+  useInitUserAgent();
 
   if (loading) {
     return <Loading className="app-loader" />;

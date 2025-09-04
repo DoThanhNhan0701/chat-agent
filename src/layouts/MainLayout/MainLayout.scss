@@ -2,7 +2,19 @@
 
 .main-layout {
   height: 100vh;
-  background-color: #f8f8f8;
+  background: linear-gradient(145deg, #333972, transparent 40%), #060d20;
+  position: relative;
+
+  .logout {
+    position: absolute;
+    width: max-content;
+    right: 10px;
+    top: 10px;
+
+    span {
+      line-height: 100%;
+    }
+  }
 }
 
 .main-layout-loader {

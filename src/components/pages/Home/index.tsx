@@ -1,3 +1,5 @@
+import Chat from '../Chat';
+
 export default function Home() {
-  return <div>Hello</div>;
+  return <Chat />;
 }
