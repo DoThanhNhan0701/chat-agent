@@ -11,6 +11,11 @@
     right: 10px;
     top: 10px;
 
+    @media only screen and (max-width: variable.$md) {
+      right: 70px;
+      top: 20px;
+    }
+
     span {
       line-height: 100%;
     }

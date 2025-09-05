@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   preview: {
-    allowedHosts: true,
+    allowedHosts: ['chat-agent.aiminds.io.vn'],
   },
   server: {
     allowedHosts: true,

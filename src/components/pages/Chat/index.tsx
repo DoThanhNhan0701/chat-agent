@@ -1,9 +1,7 @@
-import remarkGfm from 'remark-gfm';
 import classNames from 'classnames';
-import ReactMarkdown from 'react-markdown';
 import { useSelector } from 'react-redux';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dropdown, Empty, Input } from 'antd';
+import { Dropdown, Empty, Input, Splitter } from 'antd';
 import { EllipsisOutlined, SendOutlined } from '@ant-design/icons';
 
 import Button from '@/components/common/Button';
@@ -17,8 +15,9 @@ import RecentChat from '@/assets/ai-agent/recent-chat.svg';
 import type { MenuProps } from 'antd/lib';
 import type { RootState } from '@/redux';
 import { useMessageHistory, type MessageHistory } from './component/hooks/useMessageHistory';
-import './Chat.scss';
 import { ENDPOINT_SEND_MESSAGE_PROD } from '@/config/constants';
+import { useDevice } from '@/hooks/useDevice';
+import './Chat.scss';
 
 const MENU_CHAT = {
   START_A_NEW_CHAT: 'START_A_NEW_CHAT',
@@ -47,6 +46,8 @@ const getDefaultMessages = (chatId: number | null): MessageHistory[] => [
 ];
 
 export default function Chat() {
+  const { isMobile } = useDevice();
+
   const chatWindowRef = useRef<HTMLDivElement | null>(null);
   const { user } = useSelector((state: RootState) => state.auth);
   const [input, setInput] = useState<string>('');
@@ -134,12 +135,6 @@ export default function Chat() {
   }, [input, chatId, user, createMessage]);
 
   const formatMessageContent = (text: string) => {
-    const markdownPattern = /[*_`#-]/;
-
-    if (markdownPattern.test(text)) {
-      return <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>;
-    }
-
     return text?.split('\n').map((line) => (
       <span key={line}>
         {line}
@@ -276,5 +271,15 @@ export default function Chat() {
     </div>
   );
 
-  return <div className="chat-wrap">{content}</div>;
+  return isMobile ? (
+    <div className="chat-wrap">{content}</div>
+  ) : (
+    <Splitter className="splitter-wrap">
+      <Splitter.Panel defaultSize="20%" min="20%" max="30%"></Splitter.Panel>
+      <Splitter.Panel>
+        <div className="chat-wrap">{content}</div>
+      </Splitter.Panel>
+      <Splitter.Panel defaultSize="20%" min="20%" max="30%"></Splitter.Panel>
+    </Splitter>
+  );
 }

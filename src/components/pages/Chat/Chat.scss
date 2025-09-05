@@ -1,7 +1,12 @@
+@use '../../../variable';
+
 .chat-wrap {
-  max-width: 700px;
   width: 100%;
-  margin: auto;
+  padding: 0 2px;
+
+  @media only screen and (max-width: variable.$md) {
+    padding: 0;
+  }
 }
 
 .chatbot {
@@ -10,6 +15,11 @@
   margin: 20px 0;
   border-radius: 24px;
   overflow: hidden;
+
+  @media only screen and (max-width: variable.$md) {
+    margin: 0;
+    border-radius: 0;
+  }
 
   .header {
     display: flex;
@@ -70,6 +80,10 @@
     padding: 20px;
     background: #f9f9f9;
 
+    @media only screen and (max-width: variable.$md) {
+      height: calc(100vh - 140px);
+    }
+
     .message-row {
       margin: 8px 0;
       display: flex;
@@ -97,22 +111,6 @@
         overflow-wrap: anywhere;
         line-height: 1.5;
         font-size: 14px;
-
-        pre {
-          white-space: pre-wrap;
-          word-wrap: break-word;
-          max-width: 100%;
-          overflow-x: auto;
-        }
-
-        ul {
-          margin: 0;
-          padding-left: 20px;
-        }
-
-        li {
-          margin: 4px 0;
-        }
       }
 
       // Start animation bot reply
@@ -194,6 +192,10 @@
       .ant-spin-nested-loading {
         height: calc(100vh - 180px);
 
+        @media only screen and (max-width: variable.$md) {
+          height: calc(100vh - 140px);
+        }
+
         .ant-spin {
           max-height: 100%;
         }
@@ -208,6 +210,10 @@
 
   .chat-view-recent {
     height: calc(100vh - 112px);
+
+    @media only screen and (max-width: variable.$md) {
+      height: calc(100vh - 72px);
+    }
   }
 
   .chat-input {
